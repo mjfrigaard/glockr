@@ -74,3 +74,14 @@ r_files_sub[order(r_files_sub$complexity, decreasing = TRUE), ] |>
 
 For visualization of these per-file metrics, see the
 [Visualization](viz.html) vignette.
+## Call stack
+
+The tree below comes from [`stackcallr`](https://mjfrigaard.github.io/stackcallr/). `call_tree_dir()` parses the files in `R/` without running them. `scc_by_file()` uses the same helpers as `scc()`, but passes `by_file = TRUE` to `build_args()` and `parse_scc_json()`.
+
+```{r}
+#| label: call-stack-scc-by-file
+#| eval: !expr requireNamespace("stackcallr", quietly = TRUE)
+#| collapse: false
+#| comment: ""
+stackcallr::call_tree_dir("../R", root = "scc_by_file")
+```

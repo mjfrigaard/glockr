@@ -135,3 +135,15 @@ scc(rlang_path, no_complexity = TRUE) |>
     subtitle = "no complexity calculations", 
     preheader = "rlang package")
 ```
+
+## Call stack
+
+The tree below comes from [`stackcallr`](https://mjfrigaard.github.io/stackcallr/). `call_tree_dir()` parses the files in `R/` without running them. It shows the internal helpers `scc()` calls. `scc_cocomo()` only runs when `cocomo = TRUE`.
+
+```{r}
+#| label: call-stack-scc
+#| eval: !expr requireNamespace("stackcallr", quietly = TRUE)
+#| collapse: false
+#| comment: ""
+stackcallr::call_tree_dir("../R", root = "scc")
+```
