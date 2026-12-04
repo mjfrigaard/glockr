@@ -76,7 +76,7 @@ For visualization of these per-file metrics, see the
 [Visualization](viz.html) vignette.
 ## Call stack
 
-The tree below comes from [`stackcallr`](https://mjfrigaard.github.io/stackcallr/). `call_tree_dir()` parses the files in `R/` without running them. `scc_by_file()` uses the same helpers as `scc()`, but passes `by_file = TRUE` to `build_args()` and `parse_scc_json()`.
+The tree below comes from [`stackcallr`](https://mjfrigaard.github.io/stackcallr/). `call_tree_dir()` parses the files in `R/` without running them. `scc_by_file()` and `scc()` share one runner, `run_scc()`; `scc_by_file()` passes `by_file = TRUE`, which `run_scc()` forwards to `build_args()` and `parse_scc_json()`.
 
 ```{r}
 #| label: call-stack-scc-by-file

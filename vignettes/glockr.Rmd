@@ -148,7 +148,7 @@ The tree below comes from [`stackcallr`](https://mjfrigaard.github.io/stackcallr
 stackcallr::call_tree_dir("../R", root = "scc")
 ```
 
-`scc_languages()` and `scc_version()` skip the JSON parsing. Each one finds the `scc` binary with `find_scc()` and runs it with `processx::run()`. `include_ns = "processx"` adds that call to the trees:
+`scc_languages()` and `scc_version()` skip the JSON parsing. Each one finds the `scc` binary with `find_scc()` and runs it with `scc_exec()`, which calls `processx::run()` and stops if `scc` fails. `include_ns = "processx"` adds that call to the trees:
 
 ```{r}
 #| label: call-stack-scc-helpers
