@@ -44,7 +44,6 @@ build_args(
   no_scc_ignore = FALSE,
   no_hborder = FALSE,
   no_size = FALSE,
-  no_cocomo = FALSE,
   avg_wage = NULL,
   cocomo_project_type = NULL,
   eaf = NULL,
@@ -159,8 +158,6 @@ No effect on the returned tibble.}
 \item{no_size}{Logical. Remove size-calculation line from tabular output.
 No effect on the returned tibble.}
 
-\item{no_cocomo}{Logical. Remove COCOMO output from tabular display.}
-
 \item{avg_wage}{Integer. Average annual wage for COCOMO calculation.
 Default \code{NULL} (scc default \code{56286}).}
 
@@ -215,3 +212,4 @@ build_args("lines", no_complexity = TRUE, include_ext = "r", by_file = TRUE)
 build_args("code", uloc = TRUE, exclude_dir = c("tests", "vignettes"))
 }
 }
+\keyword{internal}

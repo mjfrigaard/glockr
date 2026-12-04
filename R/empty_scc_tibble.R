@@ -12,6 +12,7 @@
 #' @return A zero-row [tibble::tibble()] whose columns and types match the
 #'   output of [scc()] (`by_file = FALSE`) or [scc_by_file()] (`by_file =
 #'   TRUE`) called with the same `dryness` flag.
+#' @keywords internal
 empty_scc_tibble <- function(by_file = FALSE, dryness = FALSE) {
   if (!by_file) {
     result <- tibble::tibble(

@@ -22,3 +22,4 @@ output of \code{\link[=scc]{scc()}} (\code{by_file = FALSE}) or \code{\link[=scc
 Used as a safe fallback when \code{scc} produces no output (e.g. an empty
 directory or no files matching the requested extensions).
 }
+\keyword{internal}

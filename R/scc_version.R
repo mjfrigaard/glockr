@@ -10,6 +10,6 @@
 #' }
 scc_version <- function() {
   scc <- find_scc()
-  res <- processx::run(scc, args = "--version", error_on_status = FALSE)
+  res <- scc_exec(scc, "--version")
   trimws(res$stdout)
 }

@@ -40,7 +40,8 @@ test_that("find_scc() returns a valid path when scc is installed", {
 })
 
 test_that("find_scc() stops with an informative message when scc is absent", {
-  withr::with_envvar(c(PATH = ""), {
+  withr::local_options(glockr.scc_path = NULL)
+  withr::with_envvar(c(PATH = "", GOPATH = withr::local_tempdir()), {
     expect_error(glockr:::find_scc(), regexp = "Cannot find 'scc'")
     expect_error(glockr:::find_scc(), regexp = "boyter/scc")
   })

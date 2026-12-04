@@ -76,7 +76,6 @@
 #' @param no_size Logical. Remove size-calculation line from tabular output.
 #'   No effect on the returned tibble.
 #'
-#' @param no_cocomo Logical. Remove COCOMO output from tabular display.
 #' @param avg_wage Integer. Average annual wage for COCOMO calculation.
 #'   Default `NULL` (scc default `56286`).
 #' @param cocomo_project_type Character. COCOMO model type: `"organic"`,
@@ -109,6 +108,7 @@
 #' build_args("lines", no_complexity = TRUE, include_ext = "r", by_file = TRUE)
 #' build_args("code", uloc = TRUE, exclude_dir = c("tests", "vignettes"))
 #' }
+#' @keywords internal
 build_args <- function(
     sort                         = "code",
     by_file                      = FALSE,
@@ -155,7 +155,6 @@ build_args <- function(
     no_hborder                   = FALSE,
     no_size                      = FALSE,
     # COCOMO
-    no_cocomo                    = FALSE,
     avg_wage                     = NULL,
     cocomo_project_type          = NULL,
     eaf                          = NULL,
@@ -235,14 +234,8 @@ build_args <- function(
   if (isTRUE(no_size))    args <- c(args, "--no-size")
 
   # --- COCOMO -----------------------------------------------------------------
-  if (isTRUE(no_cocomo))           args <- c(args, "--no-cocomo")
-  if (!is.null(avg_wage))          args <- c(args, "--avg-wage",           as.character(avg_wage))
-  if (!is.null(cocomo_project_type))
-    args <- c(args, "--cocomo-project-type", cocomo_project_type)
-  if (!is.null(eaf))               args <- c(args, "--eaf",                as.character(eaf))
-  if (!is.null(overhead))          args <- c(args, "--overhead",           as.character(overhead))
-  if (!is.null(currency_symbol))   args <- c(args, "--currency-symbol",    currency_symbol)
-  if (isTRUE(sloccount_format))    args <- c(args, "--sloccount-format")
+  args <- c(args, cocomo_args(avg_wage, cocomo_project_type, eaf, overhead,
+                              currency_symbol, sloccount_format))
 
   # --- performance ------------------------------------------------------------
   if (!is.null(directory_walker_job_workers))

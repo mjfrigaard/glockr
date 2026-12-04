@@ -40,7 +40,6 @@ default_args <- function(...) {
     no_scc_ignore                = FALSE,
     no_hborder                   = FALSE,
     no_size                      = FALSE,
-    no_cocomo                    = FALSE,
     avg_wage                     = NULL,
     cocomo_project_type          = NULL,
     eaf                          = NULL,
@@ -356,10 +355,6 @@ test_that("build_args() adds --no-size when no_size = TRUE", {
 })
 
 # --- COCOMO flags -----------------------------------------------------------
-
-test_that("build_args() adds --no-cocomo when no_cocomo = TRUE", {
-  expect_true("--no-cocomo" %in% default_args(no_cocomo = TRUE))
-})
 
 test_that("build_args() adds --avg-wage with integer value", {
   args <- default_args(avg_wage = 75000L)

@@ -10,11 +10,21 @@ find_scc()
 Invisible character string: the resolved path to \code{scc}.
 }
 \description{
-Locates the \code{scc} executable on the system PATH and stops with an
-informative error if it cannot be found.
+Locates the \code{scc} executable and stops with an informative error if it
+cannot be found. Checked in order:
+}
+\details{
+\enumerate{
+\item The \code{glockr.scc_path} option, e.g.
+\code{options(glockr.scc_path = "/opt/bin/scc")}.
+\item The system \code{PATH}.
+\item \verb{$GOPATH/bin} (default \verb{~/go/bin}), where \verb{go install} puts \code{scc}. R
+sessions started from a desktop launcher often lack this on \code{PATH}.
+}
 }
 \examples{
 \dontrun{
 find_scc()
 }
 }
+\keyword{internal}

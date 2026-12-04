@@ -23,22 +23,8 @@
 #' json_by_file <- processx::run("scc", c("--format", "json", "--by-file", "."))$stdout
 #' parse_scc_json(json_by_file, by_file = TRUE)
 #' }
+#' @keywords internal
 parse_scc_json <- function(json_text, by_file = FALSE, dryness = FALSE) {
-  weighted_complexity <- function(complexity, code) {
-    code <- as.double(code %||% 0)
-    if (is.na(code) || code == 0) return(0)
-    (as.double(complexity %||% 0) / code) * 100
-  }
-
-  # scc's tabular DRYness = ULOC / Lines (formatters_tabular.go:185); compute
-  # the same ratio per record from the JSON. 0 when lines == 0 or uloc missing
-  # (i.e. uloc = FALSE).
-  dryness_ratio <- function(uloc, lines) {
-    lines <- as.double(lines %||% 0)
-    if (is.na(lines) || lines == 0) return(0)
-    as.double(uloc %||% 0) / lines
-  }
-
   if (!nzchar(trimws(json_text)))
     return(empty_scc_tibble(by_file, dryness = dryness))
 
@@ -49,53 +35,67 @@ parse_scc_json <- function(json_text, by_file = FALSE, dryness = FALSE) {
     return(empty_scc_tibble(by_file, dryness = dryness))
 
   raw <- jsonlite::fromJSON(json_text, simplifyVector = FALSE)
-  if (length(raw) == 0L)
+
+  # One record per language, or (by_file) one per file tagged with its language
+  recs <- if (by_file) {
+    unlist(lapply(raw, function(lang) {
+      lapply(lang$Files, function(f) c(f, list(LanguageName = lang$Name)))
+    }), recursive = FALSE)
+  } else {
+    raw
+  }
+  if (length(recs) == 0L)
     return(empty_scc_tibble(by_file, dryness = dryness))
 
-  if (!by_file) {
-    rows <- lapply(raw, function(lang) {
-      tibble::tibble(
-        language            = lang$Name,
-        files               = lang$Count %||% 0L,
-        lines               = lang$Lines,
-        code                = lang$Code,
-        comments            = lang$Comment,
-        blanks              = lang$Blank,
-        complexity          = lang$Complexity,
-        weighted_complexity = weighted_complexity(lang$Complexity, lang$Code),
-        bytes               = lang$Bytes,
-        uloc                = lang$ULOC %||% 0L,
-        dryness             = dryness_ratio(lang$ULOC, lang$Lines)
-      )
-    })
-    result <- do.call(rbind, rows)
+  int <- function(field) {
+    vapply(recs, function(r) as.integer(r[[field]] %||% 0L), integer(1L))
+  }
+  chr <- function(field) {
+    vapply(recs, function(r) as.character(r[[field]] %||% NA_character_),
+           character(1L))
+  }
+  lgl <- function(field) vapply(recs, function(r) isTRUE(r[[field]]), logical(1L))
+
+  lines      <- int("Lines")
+  code       <- int("Code")
+  complexity <- int("Complexity")
+  uloc       <- int(if (by_file) "Uloc" else "ULOC")
+  # weighted complexity matches scc's per-record formula; DRYness matches
+  # scc's tabular ULOC / Lines (formatters_tabular.go), applied per record
+  weighted   <- ifelse(code == 0L, 0, complexity / code * 100)
+  dry        <- ifelse(lines == 0L, 0, uloc / lines)
+
+  result <- if (by_file) {
+    tibble::tibble(
+      language            = chr("LanguageName"),
+      filename            = chr("Filename"),
+      location            = chr("Location"),
+      lines               = lines,
+      code                = code,
+      comments            = int("Comment"),
+      blanks              = int("Blank"),
+      complexity          = complexity,
+      weighted_complexity = weighted,
+      bytes               = int("Bytes"),
+      uloc                = uloc,
+      dryness             = dry,
+      generated           = lgl("Generated"),
+      minified            = lgl("Minified")
+    )
   } else {
-    rows <- lapply(raw, function(lang) {
-      lang_name <- lang$Name
-      files     <- lang$Files
-      if (length(files) == 0L) return(NULL)
-      lapply(files, function(f) {
-        tibble::tibble(
-          language            = lang_name,
-          filename            = f$Filename,
-          location            = f$Location,
-          lines               = f$Lines,
-          code                = f$Code,
-          comments            = f$Comment,
-          blanks              = f$Blank,
-          complexity          = f$Complexity,
-          weighted_complexity = weighted_complexity(f$Complexity, f$Code),
-          bytes               = f$Bytes,
-          uloc                = f$Uloc %||% 0L,
-          dryness             = dryness_ratio(f$Uloc, f$Lines),
-          generated           = isTRUE(f$Generated),
-          minified            = isTRUE(f$Minified)
-        )
-      })
-    })
-    rows   <- unlist(rows, recursive = FALSE)
-    rows   <- Filter(Negate(is.null), rows)
-    result <- do.call(rbind, rows)
+    tibble::tibble(
+      language            = chr("Name"),
+      files               = int("Count"),
+      lines               = lines,
+      code                = code,
+      comments            = int("Comment"),
+      blanks              = int("Blank"),
+      complexity          = complexity,
+      weighted_complexity = weighted,
+      bytes               = int("Bytes"),
+      uloc                = uloc,
+      dryness             = dry
+    )
   }
 
   if (!isTRUE(dryness)) result$dryness <- NULL

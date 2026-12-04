@@ -11,7 +11,7 @@
 #' }
 scc_languages <- function() {
   scc <- find_scc()
-  res <- processx::run(scc, args = "--languages", error_on_status = FALSE)
+  res <- scc_exec(scc, "--languages")
   raw <- trimws(strsplit(res$stdout, "\n")[[1]])
   raw <- raw[nchar(raw) > 0L]
 

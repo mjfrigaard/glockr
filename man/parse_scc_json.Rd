@@ -35,3 +35,4 @@ json_by_file <- processx::run("scc", c("--format", "json", "--by-file", "."))$st
 parse_scc_json(json_by_file, by_file = TRUE)
 }
 }
+\keyword{internal}
