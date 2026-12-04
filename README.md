@@ -52,10 +52,10 @@ scc(pkg_path)
 #  # A tibble: 6 × 10
 #    language files lines  code comments blanks complexity weighted_complexity
 #    <chr>    <int> <int> <int>    <int>  <int>      <int>               <dbl>
-#  1 HTML        12  8905  8490       20    395          0                0   
-#  2 Markdown     1  3611  2387        0   1224          0                0   
+#  1 HTML        12  8907  8492       20    395          0                0   
+#  2 Markdown     2  3787  2528        0   1259          0                0   
 #  3 R           10  1561   853      401    307         29                3.40
-#  4 CSS          1   130   106        0     24          0                0   
+#  4 CSS          1   142   115        2     25          0                0   
 #  5 SVG         10    10    10        0      0          0                0   
 #  6 License      1     2     2        0      0          0                0   
 #  # ℹ 2 more variables: bytes <int>, uloc <int>
@@ -74,13 +74,13 @@ r_files_sub[order(r_files_sub$complexity, decreasing = TRUE), ]
 #   1 base.R                 164    83       40     41         10
 #   2 programming.R          189   124       35     30          6
 #   3 recoding-replacing.R   291   195       53     43          5
-#   4 dplyr.R                152    66       53     33          2
+#   4 rowwise.R              203   112       50     41          2
 #   5 window-functions.R     101    41       37     23          2
-#   6 rowwise.R              203   112       50     41          2
+#   6 dplyr.R                152    66       53     33          2
 #   7 grouping.R             143    81       29     33          2
-#   8 colwise.R              173    96       43     34          0
-#   9 in-packages.R           71    19       41     11          0
-#  10 two-table.R             74    36       20     18          0
+#   8 in-packages.R           71    19       41     11          0
+#   9 two-table.R             74    36       20     18          0
+#  10 colwise.R              173    96       43     34          0
 ```
 
 `scc` estimates cyclomatic complexity by counting control-flow keywords
@@ -100,9 +100,9 @@ r_files[order(-r_files$weighted_complexity),
 #   5 recoding-replacing.R   195          5                2.56
 #   6 grouping.R              81          2                2.47
 #   7 rowwise.R              112          2                1.79
-#   8 colwise.R               96          0                0   
-#   9 in-packages.R           19          0                0   
-#  10 two-table.R             36          0                0
+#   8 in-packages.R           19          0                0   
+#   9 two-table.R             36          0                0   
+#  10 colwise.R               96          0                0
 ```
 
 `scc_languages()` returns every language `scc` recognizes, along with
@@ -138,4 +138,37 @@ head(langs, 10)
 #  10 Amber        ab
 ```
 
-Last published: 2026-05-21 11:58:17.171005
+## Code health report
+
+`glockr_report()` runs `scc_by_file()` once on an R package, R Shiny
+app-package, Python package, or Python Shiny app-package and returns
+metrics a reviewer can act on: size, comments, test-to-code ratio,
+functions never named in tests, complexity hotspots, large files, and
+DRYness. Here it is on `glockr` itself:
+
+``` r
+rep <- glockr_report(".")
+rep
+#  <glockr_report> glockr (R pkg)
+#  Source:     14 files, 650 SLOC, 77% comments
+#  Tests:      test:code 2.42, 1/20 functions never named in tests
+#  Complexity: 21.5 per 100 SLOC; top 20% of files hold 69%
+#  Hotspot:    build_args.R (44)
+#  DRYness:    0.86
+#  Untested:   run_scc
+#  Flags:      none
+```
+
+The one-row `summary` tibble makes it easy to compare packages:
+
+``` r
+rep$summary
+#  # A tibble: 1 × 15
+#    package type  src_files  sloc comment_pct test_ratio   fns untested_fns
+#    <chr>   <chr>     <int> <int>       <dbl>      <dbl> <int>        <int>
+#  1 glockr  R pkg        14   650          77       2.42    20            1
+#  # ℹ 7 more variables: cx_per_100 <dbl>, cx_top20_pct <dbl>, max_cx_file <chr>,
+#  #   max_cx <int>, big_files <int>, dryness <dbl>, flags <chr>
+```
+
+Last published: 2026-12-04 09:39:21.819117

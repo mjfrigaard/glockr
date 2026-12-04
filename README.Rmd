@@ -88,4 +88,20 @@ head(langs, 10)
 ```
 
 
+## Code health report
+
+`glockr_report()` runs `scc_by_file()` once on an R package, R Shiny app-package, Python package, or Python Shiny app-package and returns metrics a reviewer can act on: size, comments, test-to-code ratio, functions never named in tests, complexity hotspots, large files, and DRYness. Here it is on `glockr` itself:
+
+```{r report}
+rep <- glockr_report(".")
+rep
+```
+
+The one-row `summary` tibble makes it easy to compare packages:
+
+```{r report-summary}
+rep$summary
+```
+
+
 Last published: `r Sys.time()`
