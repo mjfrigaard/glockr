@@ -19,19 +19,20 @@ Imports:
     tibble,
     utils
 Suggests:
+    covr,
     ggiraph,
     ggplot2,
     gt,
     knitr,
     packcircles,
+    quarto,
     rmarkdown,
     shadowtext,
     stackcallr,
     testthat (>= 3.0.0),
     tidyr,
     withr
-VignetteBuilder: 
-    knitr
+VignetteBuilder: knitr, quarto
 Remotes:
     mjfrigaard/stackcallr
 Config/roxygen2/version: 8.1.2

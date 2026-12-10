@@ -46,4 +46,5 @@ articles:
   - viz
   - cocomo
   - extras
-  - articles/complexity
+  - code-health
+  - code-complexity
