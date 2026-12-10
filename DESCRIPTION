@@ -32,7 +32,7 @@ Suggests:
     testthat (>= 3.0.0),
     tidyr,
     withr
-VignetteBuilder: knitr, quarto
+VignetteBuilder: quarto
 Remotes:
     mjfrigaard/stackcallr
 Config/roxygen2/version: 8.1.2

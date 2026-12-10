@@ -1,16 +1,14 @@
 ---
 title: "Code Metrics"
-output: 
-  rmarkdown::html_vignette:
-    toc: true
-    toc_depth: 4
 vignette: >
   %\VignetteIndexEntry{Code Metrics}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse  = TRUE,
   comment   = "# ",
@@ -28,7 +26,8 @@ if (is.na(rlang_path)) {
 }
 ```
 
-```{r library}
+```{r}
+#| label: library
 library(glockr)
 library(gt)
 ```
@@ -43,7 +42,8 @@ A few caveats from scc's own [README](https://github.com/boyter/scc/blob/master/
 * **No AST, by design.** The trade-off is speed: the count is essentially free during the regular pass, but recursive methods or other non-branching constructs are not picked up.
 * **Practical use.** The most common pattern is finding the most complex files in a project. With `glockr` that's:
 
-```{r top-complex}
+```{r}
+#| label: top-complex
 r_files <- scc_by_file(rlang_path, include_ext = "r")
 r_files[order(-r_files$complexity),
         c("filename", "code", "complexity")] |>
@@ -69,7 +69,8 @@ Note that `scc`'s JSON formatter does **not** populate `WeightedComplexity` (the
 
 Sorting the same files by `weighted_complexity` instead surfaces small-but-dense files that the raw count under-emphasises (a 30-line file with complexity = 11 will rank higher than a 300-line file with complexity = 15):
 
-```{r weighted-complexity-top}
+```{r}
+#| label: weighted-complexity-top
 r_files[order(-r_files$weighted_complexity),
         c("filename", "code", "complexity", "weighted_complexity")] |>
   head(10) |>
@@ -109,7 +110,8 @@ z <- 3
 
 Running `scc_by_file()` on both:
 
-```{r uloc-fixtures}
+```{r}
+#| label: uloc-fixtures
 fixtures <- c(
   system.file("test/file/code.R",            package = "glockr"),
   system.file("test/file/code_w_comments.R", package = "glockr")
@@ -134,7 +136,8 @@ So **ULOC can be either smaller or larger than SLOC** depending on the mix of du
 
 The same calculation aggregates across an entire codebase:
 
-```{r uloc}
+```{r}
+#| label: uloc
 scc(rlang_path) |>
   gt::gt() |>
   gt::tab_header(
@@ -147,7 +150,8 @@ scc(rlang_path) |>
 
 The `dryness` column is **opt-in**: pass `dryness = TRUE` to either `scc()` or `scc_by_file()` and a `dryness` column appears in the returned tibble, computed locally as `uloc / lines` (matching `scc`'s `DRYness %` formula in its tabular output, applied per record instead of project-wide). Values close to 1 mean a file or language is mostly unique non-blank content; values closer to 0 mean heavy duplication, comments, or blanks. Since the formula needs `uloc`, passing `dryness = TRUE` also auto-promotes `uloc` to `TRUE` even if you explicitly set it to `FALSE`.
 
-```{r dryness}
+```{r}
+#| label: dryness
 scc(rlang_path, dryness = TRUE)[, c("language", "lines", "code",
                                     "uloc", "dryness")] |>
   gt::gt() |>
@@ -167,7 +171,8 @@ Below are arguments for including unknown file types and languages.
 
 `count_as` maps file extensions to known `scc` languages using the format `"ext:language"` (or several mappings separated by commas). Below we include Quarto and RMarkdown as Markdown. 
 
-```{r count-as}
+```{r}
+#| label: count-as
 scc(rlang_path, count_as = "qmd:Markdown,rmd:Markdown") |>
   gt::gt() |> 
   gt::tab_header(
@@ -180,7 +185,8 @@ scc(rlang_path, count_as = "qmd:Markdown,rmd:Markdown") |>
 
 `remap_unknown` inspects only unrecognized files and assigns a language when a header string matches. 
 
-```{r remap_unknown}
+```{r}
+#| label: remap_unknown
 scc(rlang_path, remap_unknown = "# R script:R") |>
   gt::gt() |> 
   gt::tab_header(
@@ -191,7 +197,8 @@ scc(rlang_path, remap_unknown = "# R script:R") |>
 
 `remap_all` does the same for every file, overriding the extension-based detection.
 
-```{r remap_all}
+```{r}
+#| label: remap_all
 scc(rlang_path, remap_all = "# R script:R") |>
   gt::gt() |> 
   gt::tab_header(

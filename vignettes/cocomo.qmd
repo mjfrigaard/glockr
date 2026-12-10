@@ -1,16 +1,14 @@
 ---
 title: "COCOMO cost estimates"
-output: 
-  rmarkdown::html_vignette:
-    toc: true
-    toc_depth: 4
 vignette: >
   %\VignetteIndexEntry{COCOMO cost estimates}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse  = TRUE,
   comment   = "# ",
@@ -28,7 +26,8 @@ if (is.na(rlang_path)) {
 }
 ```
 
-```{r library}
+```{r}
+#| label: library
 library(glockr)
 library(gt)
 ```
@@ -42,13 +41,15 @@ library(gt)
 
 By default `scc()` returns the per-language tibble and ignores all COCOMO-related arguments. Pass `cocomo = TRUE` to also compute and return the COCOMO summary:
 
-```{r cocomo}
+```{r}
+#| label: cocomo
 rlang_cocomo <- scc(rlang_path, cocomo = TRUE)
 ```
 
 The returned value is now a list (returned invisibly) with two tibbles:
 
-```{r cocomo-shape}
+```{r}
+#| label: cocomo-shape
 names(rlang_cocomo)
 ```
 
@@ -72,7 +73,8 @@ The customization arguments only take effect when `cocomo = TRUE`:
 * `currency_symbol`: symbol shown in the value column   
 * `auto_print_scc`: skip auto-printing the language tibble      
 
-```{r cocomo-embedded}
+```{r}
+#| label: cocomo-embedded
 embedded <- scc(rlang_path,
     cocomo              = TRUE,          # required to compute COCOMO
     avg_wage            = 120000L,        
@@ -92,7 +94,8 @@ embedded$cocomo |>
     preheader = "rlang package")
 ```
 
-```{r cocomo-organic}
+```{r}
+#| label: cocomo-organic
 organic <- scc(rlang_path,
     cocomo              = TRUE,
     avg_wage            = 140000L,
@@ -116,7 +119,8 @@ organic$cocomo |>
 
 When `cocomo = TRUE`, `scc()` prints both tibbles to the console as a side effect. Set `auto_print_scc = FALSE` and/or `auto_print_cocomo = FALSE` to suppress either one and just keep the returned list:
 
-```{r cocomo-silent}
+```{r}
+#| label: cocomo-silent
 silent <- scc(rlang_path,
               cocomo            = TRUE,
               auto_print_scc    = FALSE,
@@ -127,7 +131,10 @@ silent <- scc(rlang_path,
 
 `sloccount_format = TRUE` reformats the upstream COCOMO block in SLOCCount-compatible form (useful for tooling that parses that output). 
 
-```{r sloccount, comment="", collapse=FALSE}
+```{r}
+#| label: sloccount
+#| comment: ''
+#| collapse: false
 sloccount <- scc(rlang_path,
                  cocomo           = TRUE,
                  sloccount_format = TRUE,

@@ -1,16 +1,14 @@
 ---
 title: "Visualization"
-output:
-  rmarkdown::html_vignette:
-    toc: true
-    toc_depth: 4
 vignette: >
   %\VignetteIndexEntry{Visualization}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse  = TRUE,
   comment   = "# ",
@@ -28,7 +26,8 @@ if (is.na(rlang_path)) {
 }
 ```
 
-```{r library}
+```{r}
+#| label: library
 library(glockr)
 library(ggplot2)
 library(tidyr)
@@ -40,7 +39,8 @@ This vignette collects ways of plotting `scc_by_file()` output. Each section pul
 
 Stacked bar of the line composition for the 15 largest R source files:
 
-```{r tidytop15lines}
+```{r}
+#| label: tidytop15lines
 r_files    <- scc_by_file(rlang_path, include_ext = "r")
 top15lines <- r_files[order(r_files$lines, decreasing = TRUE), ][1:15, ]
 
@@ -56,7 +56,8 @@ tidytop15lines$type <- factor(
 )
 ```
 
-```{r plot-composition}
+```{r}
+#| label: plot-composition
 ggplot2::ggplot(tidytop15lines,
   ggplot2::aes(x = n_lines, y = reorder(filename, n_lines), fill = type)) +
   ggplot2::geom_col() +
@@ -78,7 +79,8 @@ ggplot2::ggplot(tidytop15lines,
 
 Same files, but now stacking the three per-file numeric metrics that scale with size:
 
-```{r tidytop15cm}
+```{r}
+#| label: tidytop15cm
 top15cm <- r_files[order(r_files$lines, decreasing = TRUE), ][1:15, ]
 
 tidytop15cm <- tidyr::pivot_longer(
@@ -93,7 +95,8 @@ tidytop15cm$c_metric <- factor(
 )
 ```
 
-```{r plot-tidytop15cm}
+```{r}
+#| label: plot-tidytop15cm
 ggplot2::ggplot(tidytop15cm,
   ggplot2::aes(x = lines, y = reorder(filename, lines), fill = c_metric)) +
   ggplot2::geom_col() +
@@ -121,13 +124,15 @@ Each circle is one `.R` source file. The circle area is the file's `weighted_com
 
 The fill color is the file's `dryness` (`uloc / lines`); darker hues mean more duplication relative to physical line count, lighter hues mean more unique non-blank content.
 
-```{r r_files_dryness}
+```{r}
+#| label: r_files_dryness
 r_files <- scc_by_file(rlang_path, include_ext = "r", dryness = TRUE)
 ```
 
 Drop files with zero weighted_complexity (nothing to size the circle by).
 
-```{r drop-r_files_dryness}
+```{r}
+#| label: drop-r_files_dryness
 r_files <- r_files[r_files$weighted_complexity > 0, ]
 str(r_files[, c("filename", "weighted_complexity", "dryness")])
 ```
@@ -136,7 +141,8 @@ Compute the circle layout with `packcircles::circleProgressiveLayout()` (area-pr
 
 Tag every polygon vertex with the filename, weighted complexity, and dryness it belongs to so the static and interactive plots can both render labels:
 
-```{r circle-pack-data-ProgressiveLayout}
+```{r}
+#| label: circle-pack-data-ProgressiveLayout
 packing <- packcircles::circleProgressiveLayout(
   r_files$weighted_complexity, sizetype = "area"
 )
@@ -145,7 +151,8 @@ packing$weighted_complexity <- r_files$weighted_complexity
 packing$dryness             <- r_files$dryness
 ```
 
-```{r circle-pack-data-Vertices}
+```{r}
+#| label: circle-pack-data-Vertices
 polygons <- packcircles::circleLayoutVertices(packing, npoints = 60)
 # circleLayoutVertices() numbered the vertices by the row position of r_files 
 # polygons$id is being used as a row index into r_files (like a positional join)
@@ -158,7 +165,8 @@ polygons$dryness             <- r_files$dryness[polygons$id]
 
 To keep the figure readable, only the top 10 circles by weighted complexity get a text label. Smaller circles still render but stay anonymous; their info is recoverable from the interactive version below.
 
-```{r circle-pack-static}
+```{r}
+#| label: circle-pack-static
 top_labels <- packing[order(-packing$weighted_complexity), ][seq_len(10), ]
 
 ggplot2::ggplot(polygons,
@@ -196,7 +204,8 @@ ggplot2::ggplot(polygons,
 
 Same layout, but rendered via [`ggiraph`](https://davidgohel.github.io/ggiraph/) so each circle is its own SVG element with a tooltip. Hover any circle to read the file's name, weighted complexity, and DRYness — including the small ones that the static plot doesn't label.
 
-```{r circle-pack-interactive}
+```{r}
+#| label: circle-pack-interactive
 gg_interactive <- ggplot2::ggplot(polygons,
                                   ggplot2::aes(x, y, group = id, fill = dryness)) +
   ggiraph::geom_polygon_interactive(

@@ -1,16 +1,14 @@
 ---
 title: "Getting Started with glockr"
-output: 
-  rmarkdown::html_vignette:
-    toc: true
-    toc_depth: 4
 vignette: >
   %\VignetteIndexEntry{Getting Started with glockr}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse  = TRUE,
   comment   = "# ",
@@ -48,12 +46,14 @@ complexity estimates, making it useful beyond simple line counting.
 
 ## Setup
 
-```{r library}
+```{r}
+#| label: library
 library(glockr)
 library(gt)
 ```
 
-```{r version}
+```{r}
+#| label: version
 scc_version()
 ```
 
@@ -65,7 +65,8 @@ vignette's setup chunk.[^rlang-download]
 
 [^rlang-download]: Version `r rlang_version` is fetched from `https://github.com/r-lib/rlang/archive/refs/tags/v{version}.tar.gz` on the first call to `glockr:::fetch_rlang_source()`, then cached for the rest of the R session. If no network is available, downstream chunks are shown but not evaluated.
 
-```{r scc-pkg}
+```{r}
+#| label: scc-pkg
 scc(rlang_path) |> 
   gt::gt( ) |> 
   gt::tab_header(
@@ -76,7 +77,8 @@ scc(rlang_path) |>
 
 Results are sorted by `code` lines by default. Change the order with `sort`:
 
-```{r scc-sort}
+```{r}
+#| label: scc-sort
 scc(rlang_path, sort = "complexity") |> 
   gt::gt() |> 
   gt::tab_header(
@@ -91,7 +93,8 @@ Valid `sort` values are: `"name"`, `"files"`, `"lines"`, `"code"`, `"comments"`,
 
 Use `include_ext` to keep only certain file types. Extensions are case-insensitive and match without the leading dot.
 
-```{r scc-include}
+```{r}
+#| label: scc-include
 scc(rlang_path, include_ext = "r") |> 
   gt::gt() |> 
   gt::tab_header(
@@ -102,7 +105,8 @@ scc(rlang_path, include_ext = "r") |>
 
 `exclude_ext` works the opposite way — exclude one or more extensions:
 
-```{r scc-exclude}
+```{r}
+#| label: scc-exclude
 scc(rlang_path, exclude_ext = "r") |> 
   gt::gt() |> 
   gt::tab_header(
@@ -113,7 +117,8 @@ scc(rlang_path, exclude_ext = "r") |>
 
 Pass a character vector to filter on multiple extensions at once:
 
-```{r scc-multi-ext}
+```{r}
+#| label: scc-multi-ext
 scc(rlang_path, include_ext = c("r", "c")) |> 
   gt::gt() |> 
   gt::tab_header(
@@ -127,7 +132,8 @@ scc(rlang_path, include_ext = c("r", "c")) |>
 Complexity calculation adds a small cost on large trees. Pass
 `no_complexity = TRUE` to skip it:
 
-```{r scc-no-complexity}
+```{r}
+#| label: scc-no-complexity
 scc(rlang_path, no_complexity = TRUE) |> 
   gt::gt() |> 
   gt::tab_header(

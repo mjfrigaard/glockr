@@ -1,16 +1,14 @@
 ---
 title: "Counting by File"
-output: 
-  rmarkdown::html_vignette:
-    toc: true
-    toc_depth: 4
 vignette: >
   %\VignetteIndexEntry{Counting by File}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
-```{r setup, include = FALSE}
+```{r}
+#| label: setup
+#| include: false
 knitr::opts_chunk$set(
   collapse  = TRUE,
   comment   = "#>",
@@ -28,7 +26,8 @@ if (is.na(rlang_path)) {
 }
 ```
 
-```{r library}
+```{r}
+#| label: library
 library(glockr)
 library(gt)
 ```
@@ -45,7 +44,8 @@ str(rlang_by_file)
 
 Let's take a look at this by `complexity`, and drop `location`, `bytes`, `generated`, and `minified`. 
 
-```{r rlang_by_file_cm}
+```{r}
+#| label: rlang_by_file_cm
 rlang_by_file_cm <- rlang_by_file[ , c("language", "filename", "lines", 
                                         "blanks", "comments", "uloc", 
                                         "complexity", "weighted_complexity")]
@@ -60,7 +60,8 @@ rlang_by_file_cm[order(rlang_by_file_cm$complexity, decreasing = TRUE), ] |>
 
 Filter to just the R source files and sort by complexity:
 
-```{r scc-by-file-r}
+```{r}
+#| label: scc-by-file-r
 r_files <- scc_by_file(rlang_path, include_ext = "r")
 r_files_sub <- r_files[, c("filename", "lines", "code", "comments", "blanks", "complexity")]
 r_files_sub[order(r_files_sub$complexity, decreasing = TRUE), ] |> 
